@@ -123,7 +123,17 @@ function gasGroup() { const g = new THREE.Group(); MS(g, new THREE.PlaneGeometry
   const car = new THREE.Group(); car.position.set(-6, 0, 4); g.add(car); B(car, 4.3, .65, 1.9, std('#1f4fa0', { metalness: .5, roughness: .25 }), 0, .6, 0); B(car, 2.2, .6, 1.7, std('#22303d', { metalness: .6, roughness: .1 }), -.2, 1.2, 0);
   [[-1.3, .85], [1.3, .85], [-1.3, -.85], [1.3, -.85]].forEach(([x, z]) => { const w = MS(car, new THREE.CylinderGeometry(.36, .36, .26, 14), std('#151515'), x, .36, z); w.rotation.x = Math.PI / 2; });
   return g; }
+function villa2Group() { const g = new THREE.Group(); MS(g, new THREE.PlaneGeometry(26, 26).rotateX(-Math.PI / 2), std('#a9cf6e', { roughness: 1 }), 0, .06, 0);
+  const wt = tex(256, 256, (x, w, h) => { x.fillStyle = '#f4efe6'; x.fillRect(0, 0, w, h); x.fillStyle = '#2b4a6a'; [[20, 30], [100, 30], [180, 30], [20, 150], [180, 150]].forEach(([a, b]) => x.fillRect(a, b, 56, 66)); x.fillStyle = '#5a3420'; x.fillRect(102, 150, 52, 106); x.fillStyle = '#d8d0c0'; x.fillRect(0, 120, w, 10); });
+  const wm = std('#ffffff', { map: wt }); B(g, 12, 7, 9, wm, 0, 3.5, -3); B(g, 13, .4, 10, std('#3a3f4a'), 0, 7.2, -3);
+  B(g, 5, 3.4, 6, std('#e9e4da'), 8.5, 1.7, -2); B(g, 5.4, .3, 6.4, std('#3a3f4a'), 8.5, 3.5, -2); B(g, 4, 2.6, .1, std('#9aa0aa'), 8.5, 1.4, 1.05);
+  B(g, 6, .25, 2, std('#d8d0c0'), 0, 3.6, 2.4); for (let i = 0; i < 7; i++) B(g, .08, 1, .08, std('#2f3442'), -2.8 + i * .93, 4.2, 3.35); B(g, 6, .08, .08, std('#2f3442'), 0, 4.7, 3.35);
+  const fence = std('#ffffff'); for (let x = -12; x <= 12; x += 2) if (Math.abs(x) > 2) B(g, .2, 1.2, .2, fence, x, .6, 12.5); B(g, 24, .15, .1, fence, 0, 1.1, 12.5);
+  [-9, -6].forEach(x => { B(g, .3, 2, .3, std('#6b4a2e'), x, 1, 7); MS(g, new THREE.IcosahedronGeometry(1.5, 1), std('#5fae45', { flatShading: true }), x, 3, 7); });
+  return g; }
 export const KINDS = {
+  villa2: { fn: villa2Group, w: 26, d: 26, lbl: '🏡 эки кабат үйүң', near: 'gas' },
+  stable2: { fn: stableGroup, w: 40, d: 34, lbl: '🐎 ат сарайың', near: 'gas' },
   gas: { fn: gasGroup, w: 44, d: 34, lbl: '⛽ заправкаң жана үйүң' }, arena: { fn: () => arenaGroup(17), w: 46, d: 48, lbl: '🏟 Бишкек Аренаң' }, field: { fn: fieldGroup, w: 48, d: 36, lbl: '⚽ футбол талааң' }, mosque: { fn: mosqueGroup, w: 30, d: 30, lbl: '🕌 мечитиң' },
   school: { fn: schoolGroup, w: 30, d: 30, lbl: '🏫 мектебиң' }, stable: { fn: stableGroup, w: 40, d: 34, lbl: '🐎 ат сарайың' }, bazar: { fn: bazarGroup, w: 38, d: 30, lbl: '🛒 базарың' },
   gym: { fn: gymGroup, w: 36, d: 30, lbl: '🏊 спорт залың' }, cafe: { fn: cafeGroup, w: 30, d: 26, lbl: '☕ кафең' } };
@@ -142,21 +152,28 @@ export function buildSpecials(S, list) {
   const rowsBy = {}; ROWS.forEach(([k, z], i) => { (rowsBy[k] = rowsBy[k] || []).push(z); });
   const byKind = {}; list.forEach(h => (byKind[h.type] = byKind[h.type] || []).push(h));
   const streetZ = new Set();
-  Object.entries(byKind).forEach(([k, arr]) => { const K = KINDS[k]; const zs = rowsBy[k]; const sameRow = ROWS.filter(r => r[1] === zs[0]).length > 1;
+  const place = (h, k, x, zs_, side, mats) => { const K = KINDS[k]; const face = side < 0 ? 0 : Math.PI, z = zs_ + side * (6 + K.d / 2);
+    h.p = { x, z, face }; h.pos = new THREE.Vector3(x, 0, z); h.front = new THREE.Vector3(Math.sin(face), 0, Math.cos(face)); h.top = k === 'arena' ? 14 : k === 'mosque' ? 18 : 8; h.view = k === 'arena' ? 62 : k === 'field' || k === 'stable' || k === 'bazar' ? 46 : 40; h.special = k;
+    mats.push(new THREE.Matrix4().compose(h.pos.clone().add(h.front.clone().multiplyScalar(-2)), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, face, 0)), new THREE.Vector3(1, 1, 1)));
+    const bg = new THREE.Group(); bg.position.copy(h.pos).add(h.front.clone().multiplyScalar(K.d / 2 + 1.2)); bg.position.x += K.w * .3 * (side < 0 ? 1 : -1); bg.rotation.y = face; S.add(bg);
+    const bm = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.25), board(h.nick, k)); bm.position.y = 3.6; bg.add(bm);
+    const bk = new THREE.Mesh(new THREE.BoxGeometry(7.4, 2.4, .12), std('#14161c')); bk.position.set(0, 3.6, -.08); bg.add(bk);
+    [-3, 3].forEach(px => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, 2.5, 6), std('#2f3442')); p.position.set(px, 1.25, -.1); bg.add(p); });
+    out.push(h); };
+  const LAST = {};
+  Object.entries(byKind).forEach(([k, arr]) => { if (KINDS[k].near) return; const K = KINDS[k]; const zs = rowsBy[k];
     let i = 0; const mats = [];
     for (const zs_ of zs) { streetZ.add(zs_); const share = ROWS.filter(r => r[1] === zs_).map(r => r[0]); const half = share.length > 1 ? (share[0] === k ? -1 : 1) : 0;
       for (const side of [-1, 1]) { let x = half < 0 ? -XM + K.w / 2 : half > 0 ? 12 + K.w / 2 : -XM + K.w / 2; const xEnd = half < 0 ? -12 : XM;
         for (; x + K.w / 2 <= xEnd && i < arr.length; x += K.w + 4) { if (Math.abs(x) < 8 + K.w / 2) { x = 8 + K.w / 2 - (K.w + 4); continue; }
-          const h = arr[i++], face = side < 0 ? 0 : Math.PI, z = zs_ + side * (6 + K.d / 2);
-          h.p = { x, z, face }; h.pos = new THREE.Vector3(x, 0, z); h.front = new THREE.Vector3(Math.sin(face), 0, Math.cos(face)); h.top = k === 'arena' ? 14 : k === 'mosque' ? 18 : 8; h.view = k === 'arena' ? 62 : k === 'field' || k === 'stable' || k === 'bazar' ? 46 : 40; h.special = k;
-          const m = new THREE.Matrix4().compose(h.pos.clone().add(h.front.clone().multiplyScalar(-2)), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, face, 0)), new THREE.Vector3(1, 1, 1)); mats.push(m);
-          // nick board on posts at the street edge
-          const bg = new THREE.Group(); bg.position.copy(h.pos).add(h.front.clone().multiplyScalar(K.d / 2 + 1.2)); bg.position.x += K.w * .3 * (side < 0 ? 1 : -1); bg.rotation.y = face; S.add(bg);
-          const bm = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.25), board(h.nick, k)); bm.position.y = 3.6; bg.add(bm);
-          const bk = new THREE.Mesh(new THREE.BoxGeometry(7.4, 2.4, .12), std('#14161c')); bk.position.set(0, 3.6, -.08); bg.add(bk);
-          [-3, 3].forEach(px => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, 2.5, 6), std('#2f3442')); p.position.set(px, 1.25, -.1); bg.add(p); });
-          out.push(h); } } }
+          place(arr[i++], k, x, zs_, side, mats); LAST[k] = { x, zs: zs_, side }; } } }
     left.push(...arr.slice(i));
+    instance(S, bake(K.fn()), mats); });
+  // neighbours placed right after their anchor building on the same side
+  const CUR = {};
+  Object.entries(byKind).forEach(([k, arr]) => { const K = KINDS[k]; if (!K.near) return; const A = LAST[K.near]; if (!A) { left.push(...arr); return; }
+    const key = K.near; if (CUR[key] == null) CUR[key] = A.x + KINDS[K.near].w / 2 + 4; const mats = [];
+    arr.forEach(h => { const x = CUR[key] + K.w / 2; CUR[key] += K.w + 4; place(h, k, x, A.zs, A.side, mats); });
     instance(S, bake(K.fn()), mats); });
   return { list: out, left, streetZ: [...streetZ], XM };
 }
