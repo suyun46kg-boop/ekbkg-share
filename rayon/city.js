@@ -17,8 +17,8 @@ export function buildCity(S, NICKS, opt = {}) {
   const asph = std('#5b5f68', { roughness: .95 }), grav = std('#e2cfa6', { roughness: 1 }), side = std('#d7d2c6');
   const STREETS = []; for (let k = 0; k < 12; k++) STREETS.push(-165 + 30 * k);
   const XMAX = 332;
-  plane(12, 1220, asph, 0, .05, -200);
-  [-6.6, 6.6].forEach(x => plane(1.2, 1220, side, x, .06, -200));
+  plane(12, 1320, asph, 0, .05, -250);
+  [-6.6, 6.6].forEach(x => plane(1.2, 1320, side, x, .06, -250));
   { const g = new THREE.PlaneGeometry(.3, 3).rotateX(-Math.PI / 2), m = new THREE.InstancedMesh(g, std('#f4ecd0'), 140);
     for (let i = 0; i < 140; i++) { M4.makeTranslation(0, .08, 400 - i * 8.7); m.setMatrixAt(i, M4); } S.add(m); }
   STREETS.forEach(z => { plane(XMAX * 2, 7, grav, 0, .04, z); });

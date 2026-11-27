@@ -106,10 +106,28 @@ function cafeGroup() { const g = new THREE.Group(); MS(g, new THREE.PlaneGeometr
     MS(g, new THREE.CylinderGeometry(.05, .05, 2.6, 6), std('#cfd3da'), x, 1.3, 5); MS(g, new THREE.ConeGeometry(1.4, .6, 12), std(i % 2 ? '#f0a62a' : '#22a596'), x, 2.7, 5); }
   return g; }
 
-export const KINDS = { arena: { fn: () => arenaGroup(17), w: 46, d: 48, lbl: '🏟 Бишкек Аренаң' }, field: { fn: fieldGroup, w: 48, d: 36, lbl: '⚽ футбол талааң' }, mosque: { fn: mosqueGroup, w: 30, d: 30, lbl: '🕌 мечитиң' },
+function gasGroup() { const g = new THREE.Group(); MS(g, new THREE.PlaneGeometry(44, 34).rotateX(-Math.PI / 2), std('#5b5f68', { roughness: .95 }), 0, .06, 0);
+  // canopy
+  B(g, 18, 1.2, 11, std('#ffffff'), -6, 6, 4); B(g, 18.2, .5, 11.2, std('#E70002'), -6, 5.3, 4); B(g, 18.2, .25, 11.2, std('#f0a62a'), -6, 6.7, 4);
+  [[-13.5, 0], [1.5, 0], [-13.5, 8], [1.5, 8]].forEach(([x, z]) => B(g, .5, 5.4, .5, std('#e9eef5'), x, 2.7, z));
+  [-10, -2].forEach(x => { B(g, 1.6, .3, 5, std('#cfd3da'), x, .15, 4); [2.4, 5.6].forEach(z => { B(g, .9, 2.2, .6, std('#f4f4f4'), x, 1.4, z); B(g, .92, .5, .62, std('#E70002'), x, 2.3, z); B(g, .5, .4, .05, std('#1f2733'), x, 1.7, z + .32); }); });
+  // shop
+  B(g, 12, 4.4, 8, std('#f4f4f4'), 12, 2.2, -6); B(g, 12.4, .5, 8.4, std('#E70002'), 12, 4.6, -6); B(g, 10, 2.4, .1, std('#7fb6dc', { roughness: .1, metalness: .3 }), 12, 1.7, -1.95);
+  // price pylon
+  B(g, 2.6, 9, .6, std('#E70002'), 19, 4.5, 13); B(g, 2.2, 5, .62, std('#14161c'), 19, 4.8, 13); B(g, 2.6, 1.2, .64, std('#f0a62a'), 19, 8.4, 13);
+  // ordinary house next to it
+  const wt = tex(256, 128, (x, w, h) => { x.fillStyle = '#fff6e6'; x.fillRect(0, 0, w, h); x.fillStyle = '#2b4a6a'; [[30, 40], [180, 40]].forEach(([a, b]) => x.fillRect(a, b, 48, 44)); x.fillStyle = '#6b4a2e'; x.fillRect(110, 52, 36, 76); });
+  B(g, 7, 3.4, 7, std('#ffffff', { map: wt }), 13, 1.7, 8); const rf = MS(g, new THREE.ConeGeometry(5.3, 2.4, 4), std('#22a596', { flatShading: true }), 13, 4.6, 8); rf.rotation.y = Math.PI / 4;
+  MS(g, new THREE.PlaneGeometry(10, 10).rotateX(-Math.PI / 2), std('#a9cf6e'), 13, .08, 8);
+  // car at the pump
+  const car = new THREE.Group(); car.position.set(-6, 0, 4); g.add(car); B(car, 4.3, .65, 1.9, std('#1f4fa0', { metalness: .5, roughness: .25 }), 0, .6, 0); B(car, 2.2, .6, 1.7, std('#22303d', { metalness: .6, roughness: .1 }), -.2, 1.2, 0);
+  [[-1.3, .85], [1.3, .85], [-1.3, -.85], [1.3, -.85]].forEach(([x, z]) => { const w = MS(car, new THREE.CylinderGeometry(.36, .36, .26, 14), std('#151515'), x, .36, z); w.rotation.x = Math.PI / 2; });
+  return g; }
+export const KINDS = {
+  gas: { fn: gasGroup, w: 44, d: 34, lbl: '⛽ заправкаң жана үйүң' }, arena: { fn: () => arenaGroup(17), w: 46, d: 48, lbl: '🏟 Бишкек Аренаң' }, field: { fn: fieldGroup, w: 48, d: 36, lbl: '⚽ футбол талааң' }, mosque: { fn: mosqueGroup, w: 30, d: 30, lbl: '🕌 мечитиң' },
   school: { fn: schoolGroup, w: 30, d: 30, lbl: '🏫 мектебиң' }, stable: { fn: stableGroup, w: 40, d: 34, lbl: '🐎 ат сарайың' }, bazar: { fn: bazarGroup, w: 38, d: 30, lbl: '🛒 базарың' },
   gym: { fn: gymGroup, w: 36, d: 30, lbl: '🏊 спорт залың' }, cafe: { fn: cafeGroup, w: 30, d: 26, lbl: '☕ кафең' } };
-export const ROWS = [['arena', -330], ['field', -420], ['mosque', -490], ['mosque', -560], ['stable', -630], ['school', -630], ['gym', -700], ['bazar', -770], ['cafe', -770]];
+export const ROWS = [['arena', -330], ['field', -420], ['mosque', -490], ['mosque', -560], ['stable', -630], ['school', -630], ['gym', -700], ['bazar', -770], ['cafe', -770], ['gas', -840]];
 
 /* nick board texture */
 const fontOK = '800 64px Int,Inter,Arial';
